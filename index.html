@@ -317,6 +317,32 @@ footer a:hover{color:var(--gold)}
     var raw = clamp01((window.pageYOffset - journeyTop()) / span);
     var tl = timeline(raw * units);
     target = tl.len; holdStop = tl.stop;
+
+    // Snapping: once scrolling pauses between nodes, glide on to the next node in the
+    // direction the reader was scrolling (or back to the title screen when scrolling up).
+    var y = window.pageYOffset;
+    if (y !== lastY){ dirDown = y > lastY; lastY = y; }
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(snap, 110);
+  }
+  var lastY = window.pageYOffset, dirDown = true, snapTimer = 0;
+  function anchors(){
+    var a = [0];
+    for (var i = 0; i < N; i++) a.push(LEAD + i * (HOLD + TRAVEL) + HOLD * 0.5);
+    return a;
+  }
+  function snap(){
+    if (!ready) return;
+    var span = Math.max(1, journey.offsetHeight - H);
+    var u = (window.pageYOffset - journeyTop()) / span * units;
+    var a = anchors();
+    if (u < 0 || u > units) return;
+    for (var i = 0; i < a.length; i++) if (Math.abs(u - a[i]) < 0.04) return;
+    var to = null;
+    if (dirDown){ for (var j = 0; j < a.length; j++) if (a[j] > u){ to = a[j]; break; } }
+    else { for (var k = a.length - 1; k >= 0; k--) if (a[k] < u){ to = a[k]; break; } }
+    if (to === null) return;
+    window.scrollTo({top: journeyTop() + to / units * span, behavior: "smooth"});
   }
   function jumpTo(i){
     var u = LEAD + i * (HOLD + TRAVEL) + HOLD * 0.5;
