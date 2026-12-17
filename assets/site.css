@@ -1,0 +1,46 @@
+/* Shared look for Cinemancy's inner pages (Downloads, Support, Privacy). The home page has its own styles. */
+@font-face{font-family:"Cinzel";src:url(cinzel.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{
+  --night:#170f20;--bark:#1e1916;--panel:#372e21;--panel-2:#2c241b;
+  --brass:#8f7f49;--gold:#f3d58c;--ember:#f6a013;--cream:#fcecd1;--muted:#c9b79a;
+}
+*{box-sizing:border-box}
+html{background:var(--bark)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65;color:var(--cream);
+  background:radial-gradient(ellipse at 50% 0,#f6a01322,transparent 600px),linear-gradient(var(--night),var(--bark) 900px) no-repeat;min-height:100vh}
+a{color:var(--gold)}
+a:hover{color:#fff09a}
+code{background:#0d0a08;border:1px solid #8f7f4966;border-radius:4px;padding:1px 5px;font-size:.9em;color:var(--gold)}
+
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,4vw,40px);background:linear-gradient(#1e1916ee,#1e1916cc);border-bottom:1px solid #8f7f4966;backdrop-filter:blur(6px)}
+.brand{font-family:"Cinzel",Georgia,serif;font-weight:800;font-size:1.15rem;color:var(--gold);text-decoration:none;letter-spacing:.08em}
+.top nav{display:flex;gap:clamp(12px,3vw,28px);font-size:.95rem}
+.top nav a{color:var(--cream);text-decoration:none;opacity:.85}
+.top nav a:hover,.top nav a[aria-current]{opacity:1;color:var(--gold)}
+
+main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+h1{font-family:"Cinzel",Georgia,serif;font-weight:800;font-size:clamp(2rem,5vw,2.8rem);line-height:1.1;letter-spacing:.03em;margin:0 0 .4rem;
+  background:linear-gradient(#fff09a,#f3d58c 50%,#c9963e);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:"Cinzel",Georgia,serif;font-size:1.25rem;color:var(--gold);margin:2.2rem 0 .6rem;padding-bottom:6px;border-bottom:1px solid #8f7f4966}
+ul{padding-left:22px}
+li::marker{color:var(--ember)}
+.muted{color:var(--muted)}
+strong{color:#fff4dc}
+
+/* Buttons and panels */
+.btn{display:inline-block;padding:10px 22px;border-radius:6px;font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:.9rem;white-space:nowrap;
+  background:linear-gradient(#fff09a,#f3d58c 45%,#d9b25a);color:#2a1d10;border:1px solid #fff4c2;box-shadow:0 0 0 2px #8f7f49,0 6px 18px #f6a01333;transition:transform .15s,box-shadow .15s}
+.btn:hover{color:#2a1d10;transform:translateY(-2px);box-shadow:0 0 0 2px #8f7f49,0 10px 26px #f6a01355}
+.notes{white-space:pre-wrap;background:linear-gradient(var(--panel),var(--panel-2));border:1px solid var(--brass);border-radius:8px;padding:14px 18px}
+
+/* Downloads list */
+.files{list-style:none;padding:0;margin:1.2rem 0}
+.files li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px;padding:16px 18px;border-radius:10px;
+  background:linear-gradient(var(--panel),var(--panel-2));border:2px solid var(--brass);box-shadow:0 0 0 1px #f3d58c22 inset,0 12px 30px #0007}
+.files li.yours{border-color:var(--gold);box-shadow:0 0 0 1px #f3d58c55 inset,0 0 24px #f6a01333}
+.files .name{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:1.15rem;color:var(--gold)}
+.files .tag{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);margin-left:8px;font-weight:700}
+
+.foot{margin-top:2.8rem;padding-top:16px;border-top:1px solid #8f7f4955;font-size:.9rem}
+.foot a{color:var(--muted)}
+.foot a:hover{color:var(--gold)}
