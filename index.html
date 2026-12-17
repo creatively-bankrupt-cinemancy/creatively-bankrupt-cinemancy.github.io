@@ -247,8 +247,12 @@ footer a:hover{color:var(--gold)}
   function ease(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function clamp01(v){ return Math.max(0, Math.min(1, v)); }
 
+  var ready = false;
   function layout(){
     W = stage.clientWidth; H = stage.clientHeight;
+    // A page loaded in a hidden tab or collapsed pane can report 0 height; wait for a real size.
+    if (W < 50 || H < 100){ ready = false; return; }
+    ready = true;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr; canvas.height = H * dpr;
     mobile = W < 760;
@@ -304,7 +308,8 @@ footer a:hover{color:var(--gold)}
   var holdStop = -1;
   function journeyTop(){ return journey.getBoundingClientRect().top + window.pageYOffset; }
   function onScroll(){
-    var span = journey.offsetHeight - H;
+    if (!ready) return;
+    var span = Math.max(1, journey.offsetHeight - H);
     var raw = clamp01((window.pageYOffset - journeyTop()) / span);
     var tl = timeline(raw * units);
     target = tl.len; holdStop = tl.stop;
@@ -336,7 +341,18 @@ footer a:hover{color:var(--gold)}
     cards.forEach(function(c, k){ c.classList.toggle("on", k === i); });
   }
 
+  function checkSize(){
+    var w = stage.clientWidth, h = stage.clientHeight;
+    // Phones resize the viewport when the address bar slides; only re-lay out on real changes.
+    if (!ready || Math.abs(w - W) > 1 || Math.abs(h - H) > 120){
+      layout();
+      if (ready) shown = target;
+    }
+  }
+
   function frame(t){
+    checkSize();
+    if (!ready){ requestAnimationFrame(frame); return; }
     var dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
     shown += (target - shown) * Math.min(1, dt * 6);
     if (Math.abs(target - shown) < .3) shown = target;
@@ -518,13 +534,8 @@ footer a:hover{color:var(--gold)}
     ctx.restore();
   }
 
-  var lastW = 0;
-  window.addEventListener("resize", function(){
-    // Phones resize the viewport when the address bar slides; only re-lay out on real changes.
-    if (Math.abs(stage.clientWidth - lastW) > 1 || Math.abs(stage.clientHeight - H) > 120){ lastW = stage.clientWidth; layout(); }
-  });
+  window.addEventListener("resize", checkSize);
   window.addEventListener("scroll", onScroll, {passive: true});
-  lastW = stage.clientWidth;
   layout();
   shown = target;
   requestAnimationFrame(frame);
