@@ -4,15 +4,531 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cinemancy</title>
+<meta name="description" content="Cinemancy is a top-down co-op magic roguelike by Creatively Bankrupt. Craft glyph staffs, survive seven days on a haunted film lot, and topple the Director.">
+<meta property="og:title" content="Cinemancy">
+<meta property="og:description" content="A top-down co-op magic roguelike. Craft glyph staffs, survive seven days on a haunted film lot, and topple the Director.">
+<meta property="og:image" content="https://creatively-bankrupt-cinemancy.github.io/assets/hero.webp">
+<meta name="theme-color" content="#1e1916">
 <style>
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.6;color:#1b1b1f;background:#fff}
-a{color:#3b4fd8}
+@font-face{font-family:"Cinzel";src:url(assets/cinzel.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{
+  --night:#170f20;--bark:#1e1916;--wood:#271e1b;--panel:#372e21;--panel-2:#2c241b;
+  --brass:#8f7f49;--gold:#f3d58c;--gold-hi:#fff09a;--ember:#f6a013;--cream:#fcecd1;--muted:#c9b79a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;color:var(--cream);background:var(--bark)}
+a{color:var(--gold)}
+img{max-width:100%;height:auto;display:block}
+.display{font-family:"Cinzel",Georgia,serif;letter-spacing:.04em}
+
+/* Header */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,4vw,40px);background:linear-gradient(#1e1916ee,#1e1916cc);border-bottom:1px solid #8f7f4966;backdrop-filter:blur(6px)}
+.brand{font-family:"Cinzel",Georgia,serif;font-weight:800;font-size:1.15rem;color:var(--gold);text-decoration:none;letter-spacing:.08em}
+.top nav{display:flex;gap:clamp(12px,3vw,28px);font-size:.95rem}
+.top nav a{color:var(--cream);text-decoration:none;opacity:.85}
+.top nav a:hover{opacity:1;color:var(--gold)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:6px;font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;transition:transform .15s,box-shadow .15s}
+.btn-gold{background:linear-gradient(#fff09a,#f3d58c 45%,#d9b25a);color:#2a1d10;border:1px solid #fff4c2;box-shadow:0 0 0 2px #8f7f49,0 8px 24px #f6a01333}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 0 0 2px #8f7f49,0 10px 30px #f6a01366}
+.btn-dark{background:var(--panel-2);color:var(--cream);border:1px solid var(--brass)}
+.btn-dark:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Title screen */
+.hero-bg{background:radial-gradient(ellipse at 70% 110%,#f6a01330,transparent 60%),linear-gradient(var(--night),var(--bark) 75%)}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:clamp(24px,5vw,64px);padding:96px clamp(20px,6vw,80px) 64px;overflow:hidden}
+.hero h1{margin:0;font-family:"Cinzel",Georgia,serif;font-weight:900;font-size:clamp(2.6rem,5.4vw,5rem);line-height:1;letter-spacing:.05em;background:linear-gradient(#fff09a,#f3d58c 50%,#c9963e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px #f6a01340)}
+.hero .tag{font-size:clamp(1.05rem,1.8vw,1.3rem);color:var(--cream);margin:18px 0 8px;max-width:34em}
+.hero .sub{color:var(--muted);margin:0 0 28px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px}
+.screen{position:relative;border:3px solid var(--brass);border-radius:10px;padding:6px;background:#0d0a08;box-shadow:0 0 0 1px #f3d58c55 inset,0 30px 80px #000a,0 0 60px #f6a01322;transform:rotate(-1.5deg)}
+.screen img{border-radius:5px}
+.screen::before,.screen::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(#fff09a,#8f7f49);top:-9px}
+.screen::before{left:-9px}.screen::after{right:-9px}
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:var(--muted);font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;text-align:center;text-decoration:none}
+.scroll-hint span{display:block;margin:6px auto 0;width:2px;height:28px;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* Scenes: plain stacked layout (no JS / reduced motion) */
+.journey{position:relative;background:var(--night)}
+.stops{max-width:760px;margin:0 auto;padding:64px 20px 80px;display:grid;gap:28px}
+.card{background:linear-gradient(var(--panel),var(--panel-2));border:2px solid var(--brass);border-radius:10px;padding:22px 24px;box-shadow:0 0 0 1px #f3d58c33 inset,0 20px 50px #0009}
+.card .scene{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ember);font-weight:700}
+.card h3{margin:4px 0 8px;font-family:"Cinzel",Georgia,serif;font-size:clamp(1.35rem,2.4vw,1.75rem);color:var(--gold);line-height:1.2}
+.card p{margin:0 0 12px;color:var(--cream)}
+.card img{border:1px solid var(--brass);border-radius:6px;margin-top:6px;width:100%;aspect-ratio:16/9;object-fit:cover}
+.card .big{font-family:"Cinzel",Georgia,serif;font-size:2.6rem;font-weight:800;color:var(--gold);line-height:1;margin:6px 0 10px}
+
+/* Scenes: animated mode (the title screen moves into the sticky stage) */
+.stage{display:none}
+.journey.live .stops{display:none}
+.journey.live .stage{display:block;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage > .layer{position:absolute;inset:0}
+.zone{background:var(--night)}
+.stage .hero{min-height:0;height:100%}
+.stage .hero .copy,.stage .hero .screen{will-change:transform,opacity}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage .card{position:absolute;width:min(440px,42vw);top:50%;opacity:0;pointer-events:none;transform:translateY(-46%) scale(.97);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);max-height:calc(100% - 120px);overflow:auto}
+.stage .card.on{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.stage .card.right{left:54%}
+.stage .card.left{right:54%}
+.stage .hud{position:absolute;left:clamp(16px,3vw,32px);bottom:18px;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);transition:opacity .3s}
+.stage .hud b{color:var(--gold);font-weight:700}
+.reel{position:absolute;right:clamp(10px,2vw,24px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;padding:10px 6px;background:#0d0a08cc;border:1px solid #8f7f4988;border-radius:4px;transition:opacity .3s}
+.reel button{all:unset;cursor:pointer;width:22px;height:16px;border-radius:2px;background:#372e21;border:1px solid #8f7f49;position:relative}
+.reel button.done{background:#8f7f49}
+.reel button.on{background:var(--gold);box-shadow:0 0 10px var(--ember)}
+.reel button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stage .faded{opacity:0;pointer-events:none}
+
+/* Finale */
+.finale{text-align:center;padding:96px 20px 72px;background:radial-gradient(ellipse at 50% 0%,#f6a01322,transparent 60%),var(--bark);border-top:1px solid #8f7f4955}
+.finale h2{margin:0 0 10px;font-size:clamp(1.8rem,4vw,2.8rem);color:var(--gold)}
+.finale p{color:var(--muted);margin:0 auto 28px;max-width:36em}
+.finale .ctas{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+footer{padding:28px 20px 40px;text-align:center;color:var(--muted);font-size:.9rem;background:var(--bark)}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--gold)}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;align-content:center;padding-top:88px;padding-bottom:90px;text-align:center}
+  .hero .ctas{justify-content:center}
+  .hero .tag{margin-left:auto;margin-right:auto}
+  .screen{transform:none;max-width:560px;margin:0 auto}
+  .stage .card,.stage .card.left,.stage .card.right{left:4%;right:4%;width:auto;top:auto;bottom:56px;transform:translateY(16px);max-height:58%}
+  .stage .card.on{transform:none}
+  .stage .card{padding:16px 18px}
+  .stage .card p{font-size:.95rem}
+  .stage .card img{aspect-ratio:2/1}
+  .stage .hud{bottom:16px;left:16px}
+  .reel{top:auto;bottom:12px;right:12px;transform:none;flex-direction:row;padding:5px 6px}
+  .reel button{width:14px;height:10px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scroll-hint span{animation:none}}
 </style>
 </head>
 <body>
-<h1>Cinemancy</h1>
-<p>A top-down co-op magic roguelike by Creatively Bankrupt. Craft glyph staffs, survive seven days on a haunted film lot, and topple the Director.</p>
-<p><a href="downloads.html"><strong>Download the game</strong></a></p>
-<p><a href="privacy.html">Privacy policy</a> · <a href="support.html">Support</a> · <a href="mailto:creativelybankruptcinemancy@gmail.com">Contact</a></p>
+<header class="top">
+  <a class="brand" href="#">CINEMANCY</a>
+  <nav>
+    <a href="downloads.html">Download</a>
+    <a href="support.html">Support</a>
+  </nav>
+</header>
+
+<section class="journey" id="journey">
+  <div class="hero hero-bg">
+    <div class="copy">
+      <h1>Cinemancy</h1>
+      <p class="tag">A top-down co-op magic roguelike. Craft glyph staffs, survive seven days on a haunted film lot, and topple the Director.</p>
+      <p class="sub">Solo or with up to 4 friends · PC and Android</p>
+      <div class="ctas">
+        <a class="btn btn-gold" href="downloads.html">Download</a>
+        <a class="btn btn-dark" href="#scenes">Cast a spell ↓</a>
+      </div>
+    </div>
+    <div class="screen"><img src="assets/hero.webp" width="1600" height="900" alt="Cinemancy title screen: a golden clapboard menu next to a hooded mage holding a staff"></div>
+    <a class="scroll-hint" href="#scenes">Scroll to cast<span></span></a>
+  </div>
+
+  <div class="stage">
+    <div class="layer zone"></div>
+    <div class="layer tint"></div>
+    <div class="layer hero-bg bgfade"></div>
+    <canvas></canvas>
+    <div class="hud faded">Scene <b class="hud-n">1</b> / <span class="hud-t">6</span></div>
+    <div class="reel faded" role="tablist" aria-label="Jump to a scene"></div>
+  </div>
+
+  <div class="stops" id="scenes">
+    <article class="card" data-tint="120,72,30">
+      <div class="scene">Scene 1 · Home Base</div>
+      <h3>Lights, camera…</h3>
+      <p>Every run starts on the studio lot with a staff and a single Magic Bolt. Between takes, shop for gear, stash your loot, forge spells, and pick the next set.</p>
+      <img src="assets/homebase.webp" width="1200" height="675" loading="lazy" alt="The home base stage with the Shop, Stash, Spell Forge and Workshop">
+    </article>
+    <article class="card" data-tint="150,120,40">
+      <div class="scene">Scene 2 · The Workshop</div>
+      <h3>Craft glyph staffs</h3>
+      <p>Slot glyphs into your staff to change how every spell flies: copies, fans, bursts, homing, pierce. Combine glyphs into stronger ones. Stack enough and one bolt becomes a storm.</p>
+      <img src="assets/workshop.webp" width="900" height="600" loading="lazy" alt="The Workshop menu combining two Strong glyphs into a Stronger glyph">
+    </article>
+    <article class="card" data-tint="170,52,14">
+      <div class="scene">Scene 3 · On Location</div>
+      <h3>Raid the sets</h3>
+      <p>Each day, head out on an expedition to a film set: a haunted town, a quarantine zone, an infernal outpost. Grab what you can and reach extraction before the scene wraps.</p>
+      <img src="assets/expedition.webp" width="960" height="504" loading="lazy" alt="A mage exploring the lava-lit infernal outpost">
+    </article>
+    <article class="card" data-tint="110,50,150">
+      <div class="scene">Scene 4 · Guest Stars</div>
+      <h3>Stars and minibosses</h3>
+      <p>Elite Stars and minibosses like the Reaper, the Dragon and Patient Zero guard the best staffs. Learn their moves, dodge the circles, and take their loot.</p>
+      <img src="assets/reaper.webp" width="1200" height="675" loading="lazy" alt="The Reaper miniboss firing a purple beam from a summoning circle">
+    </article>
+    <article class="card" data-tint="40,90,110">
+      <div class="scene">Scene 5 · The Crew</div>
+      <h3>Bring a crew</h3>
+      <div class="big">1–4 players</div>
+      <p>Play solo or with friends over LAN or online with a join code. PC and Android play together. Go down and your crew has a few seconds to revive you.</p>
+    </article>
+    <article class="card" data-tint="190,140,40">
+      <div class="scene">Scene 6 · The Final Cut</div>
+      <h3>Topple the Director</h3>
+      <p>Survive seven days and face the Director, the boss who runs the lot. Win, then loop back with Reshoots, seven tiers of harder challenges for bigger rewards.</p>
+      <img src="assets/boss.webp" width="1200" height="675" loading="lazy" alt="A boss raining meteors across the studio floor">
+    </article>
+  </div>
+</section>
+
+<section class="finale">
+  <h2 class="display">Your scene is up</h2>
+  <p>Grab the latest build for PC or Android, round up a crew, and start casting.</p>
+  <div class="ctas">
+    <a class="btn btn-gold" href="downloads.html">Download Cinemancy</a>
+    <a class="btn btn-dark" href="support.html">Get support</a>
+  </div>
+</section>
+
+<footer>
+  <p>Made by Creatively Bankrupt · <a href="downloads.html">Downloads</a> · <a href="support.html">Support</a> · <a href="privacy.html">Privacy policy</a> · <a href="mailto:creativelybankruptcinemancy@gmail.com">Contact</a></p>
+</footer>
+
+<script>
+(function(){
+  var journey = document.getElementById("journey");
+  if (!window.requestAnimationFrame || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var stage = journey.querySelector(".stage");
+  var hero = journey.querySelector(".hero");
+  var heroCopy = hero.querySelector(".copy");
+  var heroShot = hero.querySelector(".screen");
+  var heroHint = hero.querySelector(".scroll-hint");
+  var bgFade = stage.querySelector(".bgfade");
+  var tintEl = stage.querySelector(".tint");
+  var canvas = stage.querySelector("canvas");
+  var ctx = canvas.getContext("2d");
+  var cards = [].slice.call(journey.querySelectorAll(".stops .card"));
+  var N = cards.length;
+  var reel = stage.querySelector(".reel");
+  var hud = stage.querySelector(".hud");
+  var hudN = stage.querySelector(".hud-n");
+  stage.querySelector(".hud-t").textContent = N;
+  var tints = cards.map(function(c){ return c.getAttribute("data-tint").split(",").map(Number); });
+
+  // The title screen becomes the bottom layer of the sticky stage, under the spell.
+  hero.classList.remove("hero-bg");
+  hero.classList.add("layer");
+  stage.insertBefore(hero, canvas);
+  cards.forEach(function(c, i){
+    stage.appendChild(c);
+    var b = document.createElement("button");
+    b.setAttribute("aria-label", "Scene " + (i + 1));
+    b.addEventListener("click", function(){ jumpTo(i); });
+    reel.appendChild(b);
+  });
+  var reelBtns = [].slice.call(reel.children);
+  journey.classList.add("live");
+  [].forEach.call(document.querySelectorAll('a[href="#scenes"]'), function(a){
+    a.addEventListener("click", function(e){ e.preventDefault(); jumpTo(0); });
+  });
+
+  // Scroll timeline, in screen heights: the bolt drops in, then travels to each stop
+  // and holds there while its card shows.
+  var LEAD = 1.0, TRAVEL = 0.6, HOLD = 0.7, TAIL = 0.3;
+  var units = LEAD + (N - 1) * TRAVEL + N * HOLD + TAIL;
+
+  var W, H, dpr, mobile, anchor, pts, lens, stopLen, stars, stopPts, startY;
+  var shown = 0, target = 0, active = -1, reached = [], particles = [], rings = [], flash = 0, lastT = 0, cam = 0, pushed = false;
+  var tint = tints[0].slice(), tintKey = "";
+
+  function smooth(t){ return t * t * (3 - 2 * t); }
+  function ease(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+
+  function layout(){
+    W = stage.clientWidth; H = stage.clientHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    mobile = W < 760;
+    anchor = mobile ? 0.26 : 0.5;
+    journey.style.height = (units * H + H) + "px";
+
+    // Stops sit one screen apart and swing gently left and right. Between them x eases
+    // with a smoothstep, so the path is a soft S-curve with no tight turns.
+    var keys = [];
+    startY = -H * 0.35;
+    keys.push({x: W * (mobile ? 0.5 : 0.56), y: startY});
+    stopPts = [];
+    for (var i = 0; i < N; i++){
+      var side = i % 2 === 0 ? -1 : 1;
+      var sx = W * (0.5 + side * (mobile ? 0.14 : 0.18));
+      if (i === N - 1) sx = W * (mobile ? 0.5 : 0.32);
+      var p = {x: sx, y: H * anchor + i * H};
+      keys.push(p); stopPts.push(p);
+    }
+    pts = []; lens = []; stopLen = [];
+    var acc = 0, prev = null;
+    for (var k = 0; k < keys.length - 1; k++){
+      var a = keys[k], b = keys[k + 1], steps = 90;
+      for (var s = (k ? 1 : 0); s <= steps; s++){
+        var t = s / steps;
+        var q = {x: a.x + (b.x - a.x) * smooth(t), y: a.y + (b.y - a.y) * t};
+        if (prev) acc += Math.hypot(q.x - prev.x, q.y - prev.y);
+        pts.push(q); lens.push(acc); prev = q;
+      }
+      stopLen[k] = acc;
+    }
+
+    stars = [];
+    var span = stopPts[N - 1].y + H * 2;
+    var count = Math.round(span * W / 9000);
+    for (var j = 0; j < count; j++) stars.push({x: Math.random() * W, y: -H + Math.random() * span, r: Math.random() * 1.4 + .3, tw: Math.random() * 6.28});
+    onScroll();
+  }
+
+  function timeline(u){
+    if (u < LEAD) return {len: stopLen[0] * ease(u / LEAD), stop: -1};
+    u -= LEAD;
+    for (var i = 0; i < N; i++){
+      if (u < HOLD) return {len: stopLen[i], stop: i};
+      u -= HOLD;
+      if (i === N - 1) break;
+      if (u < TRAVEL) return {len: stopLen[i] + (stopLen[i + 1] - stopLen[i]) * ease(u / TRAVEL), stop: -1};
+      u -= TRAVEL;
+    }
+    return {len: stopLen[N - 1], stop: -1};
+  }
+
+  var holdStop = -1;
+  function journeyTop(){ return journey.getBoundingClientRect().top + window.pageYOffset; }
+  function onScroll(){
+    var span = journey.offsetHeight - H;
+    var raw = clamp01((window.pageYOffset - journeyTop()) / span);
+    var tl = timeline(raw * units);
+    target = tl.len; holdStop = tl.stop;
+  }
+  function jumpTo(i){
+    var u = LEAD + i * (HOLD + TRAVEL) + HOLD * 0.5;
+    window.scrollTo({top: journeyTop() + (u / units) * (journey.offsetHeight - H), behavior: "smooth"});
+  }
+
+  function pointAt(len){
+    var lo = 0, hi = lens.length - 1;
+    if (len <= 0) return {x: pts[0].x, y: pts[0].y, i: 0};
+    if (len >= lens[hi]) return {x: pts[hi].x, y: pts[hi].y, i: hi};
+    while (hi - lo > 1){ var m = (lo + hi) >> 1; if (lens[m] < len) lo = m; else hi = m; }
+    var f = (len - lens[lo]) / (lens[hi] - lens[lo] || 1);
+    return {x: pts[lo].x + (pts[hi].x - pts[lo].x) * f, y: pts[lo].y + (pts[hi].y - pts[lo].y) * f, i: lo};
+  }
+
+  function burst(x, y, n, speed, big){
+    for (var i = 0; i < n; i++){
+      var a = Math.random() * 6.283, v = speed * (.4 + Math.random() * .8);
+      particles.push({x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .7 + Math.random() * .8, r: big ? 2 + Math.random() * 3 : 1 + Math.random() * 2, hue: Math.random()});
+    }
+  }
+
+  function setActive(i){
+    if (i === active) return;
+    active = i;
+    cards.forEach(function(c, k){ c.classList.toggle("on", k === i); });
+  }
+
+  function frame(t){
+    var dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
+    shown += (target - shown) * Math.min(1, dt * 6);
+    if (Math.abs(target - shown) < .3) shown = target;
+    var orb = pointAt(shown);
+    cam = Math.max(0, orb.y - H * anchor);
+
+    // Drop into the title screen: k runs 0 -> 1 as the bolt falls to the first stop.
+    // The title and screenshot get shoved aside, and the warm title background fades
+    // into the night-sky spell zone.
+    var k = clamp01((orb.y - startY) / (stopPts[0].y - startY));
+    var push = smooth(clamp01((k - 0.5) / 0.48));
+    heroCopy.style.transform = "translate(" + (-push * W * 0.75) + "px," + (push * H * 0.06) + "px) rotate(" + (-push * 10) + "deg)";
+    heroShot.style.transform = "translate(" + (push * W * 0.75) + "px," + (push * H * 0.08) + "px) rotate(" + ((mobile ? 0 : -1.5) + push * 12) + "deg)";
+    heroCopy.style.opacity = heroShot.style.opacity = String(1 - push * 0.9);
+    heroHint.style.opacity = String(Math.max(0, 1 - k * 4));
+    hero.style.visibility = push > 0.999 ? "hidden" : "";
+    hero.style.pointerEvents = push > 0.3 ? "none" : "";
+    var zoneA = smooth(clamp01((k - 0.5) / 0.5));
+    bgFade.style.opacity = String(1 - zoneA);
+    hud.classList.toggle("faded", k < 0.95);
+    reel.classList.toggle("faded", k < 0.95);
+    if (!pushed && push > 0.02){ pushed = true; rings.push({x: orb.x, y: orb.y, r: 10, life: 1}); burst(orb.x, orb.y, 60, 320, true); }
+    if (pushed && push === 0) pushed = false;
+
+    // The zone tint follows the scene the bolt is heading for.
+    var seg = 0; for (var q = 0; q < N; q++) if (shown >= stopLen[q] - 1) seg = q;
+    var from = tints[seg], to = tints[Math.min(N - 1, seg + 1)];
+    var f = seg < N - 1 && shown >= stopLen[0] ? clamp01((shown - stopLen[seg]) / (stopLen[seg + 1] - stopLen[seg])) : 0;
+    for (var c = 0; c < 3; c++) tint[c] += ((from[c] + (to[c] - from[c]) * f) - tint[c]) * Math.min(1, dt * 3);
+    var key = tint.map(Math.round).join(",");
+    if (key !== tintKey){
+      tintKey = key;
+      tintEl.style.background = "radial-gradient(ellipse at 50% 55%, rgba(" + key + ",.42), rgba(" + key + ",.12) 45%, transparent 75%)";
+    }
+
+    for (var i = 0; i < N; i++){
+      if (!reached[i] && shown >= stopLen[i] - 2){
+        reached[i] = true;
+        var sp = stopPts[i];
+        burst(sp.x, sp.y, i === N - 1 ? 140 : 46, i === N - 1 ? 420 : 220, i === N - 1);
+        rings.push({x: sp.x, y: sp.y, r: 10, life: 1});
+        if (i === N - 1) flash = 1;
+      }
+      if (reached[i] && shown < stopLen[i] - 40) reached[i] = false;
+    }
+    var atStop = holdStop >= 0 && Math.abs(shown - stopLen[holdStop]) < 24 ? holdStop : -1;
+    setActive(atStop);
+    var cur = 0; for (var z = 0; z < N; z++) if (shown >= stopLen[z] - 30) cur = z;
+    hudN.textContent = cur + 1;
+    reelBtns.forEach(function(b, n){ b.classList.toggle("on", n === cur); b.classList.toggle("done", shown >= stopLen[n] - 30 && n !== cur); });
+    cards.forEach(function(cd, n){
+      var left = !mobile && stopPts[n].x > W * 0.5;
+      cd.classList.toggle("left", left); cd.classList.toggle("right", !left);
+    });
+
+    // Draw.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(0, -cam);
+    var top = cam - 20, bot = cam + H + 20;
+
+    for (var s = 0; s < stars.length; s++){
+      var st = stars[s], sy = st.y + cam * 0.35;
+      if (sy < top || sy > bot) continue;
+      ctx.globalAlpha = (.35 + .35 * Math.sin(t / 900 + st.tw)) * zoneA;
+      ctx.fillStyle = "#fcecd1";
+      ctx.fillRect(st.x, sy, st.r, st.r);
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+    // Path ahead: a faint dotted line, once the title screen is gone.
+    if (zoneA > 0.01){
+      ctx.globalAlpha = zoneA;
+      ctx.setLineDash([2, 12]); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(243,213,140,.28)";
+      strokeRange(orb.i, pts.length - 1, top, bot);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+    // Glowing trail behind the bolt.
+    ctx.strokeStyle = "rgba(246,160,19,.12)"; ctx.lineWidth = 14; strokeRange(0, orb.i, top, bot, orb);
+    ctx.strokeStyle = "rgba(243,213,140,.45)"; ctx.lineWidth = 5; strokeRange(0, orb.i, top, bot, orb);
+    ctx.strokeStyle = "rgba(255,240,154,.9)"; ctx.lineWidth = 1.6; strokeRange(0, orb.i, top, bot, orb);
+
+    for (var r = 0; r < N; r++){
+      var p = stopPts[r];
+      if (p.y < top - 120 || p.y > bot + 120) continue;
+      ctx.globalAlpha = r === 0 ? zoneA : 1;
+      drawRune(p.x, p.y, t, shown >= stopLen[r] - 2, r === N - 1);
+    }
+    ctx.globalAlpha = 1;
+
+    var moving = Math.abs(target - shown) > 1;
+    if (moving || Math.random() < .3){
+      for (var e = 0; e < (moving ? 3 : 1); e++){
+        particles.push({x: orb.x + (Math.random() - .5) * 8, y: orb.y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: 1, decay: 1.4 + Math.random(), r: 1 + Math.random() * 2, hue: Math.random()});
+      }
+    }
+    ctx.globalCompositeOperation = "lighter";
+    for (var g = rings.length - 1; g >= 0; g--){
+      var rg = rings[g];
+      rg.life -= dt * 1.4; rg.r += dt * Math.max(W, H) * 0.9;
+      if (rg.life <= 0){ rings.splice(g, 1); continue; }
+      ctx.globalAlpha = rg.life * .6; ctx.strokeStyle = "#f3d58c"; ctx.lineWidth = 3 * rg.life + 1;
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, 6.283); ctx.stroke();
+    }
+    for (var m = particles.length - 1; m >= 0; m--){
+      var pa = particles[m];
+      pa.life -= pa.decay * dt;
+      if (pa.life <= 0){ particles.splice(m, 1); continue; }
+      pa.x += pa.vx * dt; pa.y += pa.vy * dt; pa.vx *= .96; pa.vy *= .96;
+      ctx.globalAlpha = pa.life;
+      ctx.fillStyle = pa.hue < .5 ? "#f3d58c" : (pa.hue < .8 ? "#f6a013" : "#fff09a");
+      ctx.beginPath(); ctx.arc(pa.x, pa.y, pa.r * pa.life + .3, 0, 6.283); ctx.fill();
+    }
+    if (particles.length > 900) particles.splice(0, particles.length - 900);
+
+    ctx.globalAlpha = 1;
+    var pulse = 1 + .08 * Math.sin(t / 120);
+    var og = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, 34 * pulse);
+    og.addColorStop(0, "rgba(255,255,240,1)");
+    og.addColorStop(.18, "rgba(255,240,154,.95)");
+    og.addColorStop(.45, "rgba(246,160,19,.45)");
+    og.addColorStop(1, "rgba(246,160,19,0)");
+    ctx.fillStyle = og;
+    ctx.beginPath(); ctx.arc(orb.x, orb.y, 34 * pulse, 0, 6.283); ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.restore();
+
+    if (flash > 0){
+      ctx.fillStyle = "rgba(255,240,154," + (flash * .35) + ")";
+      ctx.fillRect(0, 0, W, H);
+      flash = Math.max(0, flash - dt * 1.6);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function strokeRange(a, b, top, bot, endPt){
+    ctx.beginPath();
+    var started = false;
+    for (var i = a; i <= b; i++){
+      var p = pts[i];
+      if (p.y < top - 60 || p.y > bot + 60){ started = false; continue; }
+      if (!started){ ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+    }
+    if (endPt && started) ctx.lineTo(endPt.x, endPt.y);
+    ctx.stroke();
+  }
+
+  function drawRune(x, y, t, lit, last){
+    var R = (mobile ? 30 : 40) * (last ? 1.5 : 1);
+    var a0 = ctx.globalAlpha;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = a0 * (lit ? 1 : .45);
+    ctx.strokeStyle = lit ? "#f3d58c" : "#8f7f49";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * .72, 0, 6.283); ctx.stroke();
+    ctx.rotate(t / (lit ? 2200 : 6000));
+    for (var i = 0; i < 12; i++){
+      ctx.rotate(6.283 / 12);
+      ctx.beginPath(); ctx.moveTo(R * .78, 0); ctx.lineTo(R * (i % 3 === 0 ? .98 : .9), 0); ctx.stroke();
+    }
+    ctx.beginPath();
+    for (var j = 0; j <= 3; j++){
+      var a = j * 6.283 / 3 - 1.5708;
+      ctx[j ? "lineTo" : "moveTo"](Math.cos(a) * R * .7, Math.sin(a) * R * .7);
+    }
+    ctx.stroke();
+    if (lit){
+      ctx.globalCompositeOperation = "lighter";
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.6);
+      g.addColorStop(0, "rgba(246,160,19,.35)"); g.addColorStop(1, "rgba(246,160,19,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 1.6, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  var lastW = 0;
+  window.addEventListener("resize", function(){
+    // Phones resize the viewport when the address bar slides; only re-lay out on real changes.
+    if (Math.abs(stage.clientWidth - lastW) > 1 || Math.abs(stage.clientHeight - H) > 120){ lastW = stage.clientWidth; layout(); }
+  });
+  window.addEventListener("scroll", onScroll, {passive: true});
+  lastW = stage.clientWidth;
+  layout();
+  shown = target;
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
