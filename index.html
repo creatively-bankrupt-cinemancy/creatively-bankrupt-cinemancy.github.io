@@ -9,6 +9,7 @@
 <meta property="og:description" content="A top-down co-op magic roguelike. Craft glyph staffs, survive seven days on a haunted film lot, and topple the Director.">
 <meta property="og:image" content="https://creatively-bankrupt-cinemancy.github.io/assets/hero.webp">
 <meta name="theme-color" content="#1e1916">
+<script>if(location.protocol!=="file:"&&/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -63,6 +64,12 @@ img{max-width:100%;height:auto;display:block}
 .card h3{margin:4px 0 8px;font-family:"Cinzel",Georgia,serif;font-size:clamp(1.35rem,2.4vw,1.75rem);color:var(--gold);line-height:1.2}
 .card p{margin:0 0 12px;color:var(--cream)}
 .card img{border:1px solid var(--brass);border-radius:6px;margin-top:6px;width:100%;aspect-ratio:16/9;object-fit:cover}
+.card .shots{position:relative;margin-top:6px;aspect-ratio:16/9;border:1px solid var(--brass);border-radius:6px;overflow:hidden;background:#0d0a08}
+.card .shots img{position:absolute;inset:0;margin:0;border:0;border-radius:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.card .shots:not(.cyc) img:first-child,.card .shots img.on{opacity:1}
+.card .shots .dots{position:absolute;right:8px;bottom:7px;display:flex;gap:5px}
+.card .shots .dots i{width:7px;height:7px;border-radius:50%;background:#fcecd155;box-shadow:0 0 3px #000}
+.card .shots .dots i.on{background:var(--gold)}
 .card .big{font-family:"Cinzel",Georgia,serif;font-size:2.6rem;font-weight:800;color:var(--gold);line-height:1;margin:6px 0 10px}
 
 /* Scenes: animated mode (the title screen moves into the sticky stage) */
@@ -106,6 +113,7 @@ footer a:hover{color:var(--gold)}
   .stage .card{padding:16px 18px}
   .stage .card p{font-size:.95rem}
   .stage .card img{aspect-ratio:2/1}
+  .stage .card .shots{aspect-ratio:2/1}
   .stage .hud{bottom:16px;left:16px}
   .reel{top:auto;bottom:12px;right:12px;transform:none;flex-direction:row;padding:5px 6px}
   .reel button{width:14px;height:10px}
@@ -117,8 +125,8 @@ footer a:hover{color:var(--gold)}
 <header class="top">
   <a class="brand" href="#">CINEMANCY</a>
   <nav>
-    <a href="downloads.html">Download</a>
-    <a href="support.html">Support</a>
+    <a href="/downloads">Download</a>
+    <a href="/support">Support</a>
   </nav>
 </header>
 
@@ -129,7 +137,7 @@ footer a:hover{color:var(--gold)}
       <p class="tag">A top-down co-op magic roguelike. Craft glyph staffs, survive seven days on a haunted film lot, and topple the Director.</p>
       <p class="sub">Solo or with up to 4 friends · PC and Android</p>
       <div class="ctas">
-        <a class="btn btn-gold" href="downloads.html">Download</a>
+        <a class="btn btn-gold" href="/downloads">Download</a>
         <a class="btn btn-dark" href="#scenes">Cast a spell ↓</a>
       </div>
     </div>
@@ -157,13 +165,20 @@ footer a:hover{color:var(--gold)}
       <div class="scene">Scene 2 · The Workshop</div>
       <h3>Craft glyph staffs</h3>
       <p>Slot glyphs into your staff to change how every spell flies: copies, fans, bursts, homing, pierce. Combine glyphs into stronger ones. Stack enough and one bolt becomes a storm.</p>
-      <img src="assets/workshop.webp" width="900" height="600" loading="lazy" alt="The Workshop menu combining two Strong glyphs into a Stronger glyph">
+      <div class="shots">
+        <img src="assets/bench-glyphs.webp" width="1200" height="675" loading="lazy" alt="The Staff bench showing an Epic staff's path of nine glyph slots after its spell">
+        <img src="assets/bench-stats.webp" width="1200" height="675" loading="lazy" alt="The Staff bench upgrade view with cast speed, damage, mana cost, accuracy and glyph slot bars">
+        <img src="assets/workshop.webp" width="900" height="600" loading="lazy" alt="The Workshop menu combining two Strong glyphs into a Stronger glyph">
+      </div>
     </article>
     <article class="card" data-tint="170,52,14">
       <div class="scene">Scene 3 · On Location</div>
       <h3>Raid the sets</h3>
       <p>Each day, head out on an expedition to a film set: a haunted town, a quarantine zone, an infernal outpost. Grab what you can and reach extraction before the scene wraps.</p>
-      <img src="assets/expedition.webp" width="960" height="504" loading="lazy" alt="A mage exploring the lava-lit infernal outpost">
+      <div class="shots">
+        <img src="assets/expedition.webp" width="960" height="504" loading="lazy" alt="A mage exploring the lava-lit infernal outpost">
+        <img src="assets/lava.webp" width="1200" height="675" loading="lazy" alt="Phone gameplay on a rock path over lava, firing Frost Spike at enemies on day 3 of 7">
+      </div>
     </article>
     <article class="card" data-tint="110,50,150">
       <div class="scene">Scene 4 · Guest Stars</div>
@@ -181,7 +196,7 @@ footer a:hover{color:var(--gold)}
       <div class="scene">Scene 6 · The Final Cut</div>
       <h3>Topple the Director</h3>
       <p>Survive seven days and face the Director, the boss who runs the lot. Win, then loop back with Reshoots, seven tiers of harder challenges for bigger rewards.</p>
-      <img src="assets/boss.webp" width="1200" height="675" loading="lazy" alt="A boss raining meteors across the studio floor">
+      <img src="assets/director.webp" width="1200" height="675" loading="lazy" alt="The Director in a top hat facing a storm of golden swords and purple gems in its red stage arena">
     </article>
   </div>
 </section>
@@ -190,13 +205,13 @@ footer a:hover{color:var(--gold)}
   <h2 class="display">Your scene is up</h2>
   <p>Grab the latest build for PC or Android, round up a crew, and start casting.</p>
   <div class="ctas">
-    <a class="btn btn-gold" href="downloads.html">Download Cinemancy</a>
-    <a class="btn btn-dark" href="support.html">Get support</a>
+    <a class="btn btn-gold" href="/downloads">Download Cinemancy</a>
+    <a class="btn btn-dark" href="/support">Get support</a>
   </div>
 </section>
 
 <footer>
-  <p>Made by Creatively Bankrupt · <a href="downloads.html">Downloads</a> · <a href="support.html">Support</a> · <a href="privacy.html">Privacy policy</a> · <a href="mailto:creativelybankruptcinemancy@gmail.com">Contact</a></p>
+  <p>Made by Creatively Bankrupt · <a href="/downloads">Downloads</a> · <a href="/support">Support</a> · <a href="/privacy">Privacy policy</a> · <a href="mailto:creativelybankruptcinemancy@gmail.com">Contact</a></p>
 </footer>
 
 <script>
@@ -569,6 +584,33 @@ footer a:hover{color:var(--gold)}
   layout();
   shown = target;
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* Cards with several pictures cross-fade through them */
+(function(){
+  var sets = [].slice.call(document.querySelectorAll(".card .shots"));
+  if (!sets.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  sets.forEach(function(s){
+    var imgs = s.querySelectorAll("img"), dots = document.createElement("div");
+    dots.className = "dots"; dots.setAttribute("aria-hidden","true");
+    for (var i = 0; i < imgs.length; i++) dots.appendChild(document.createElement("i"));
+    s.appendChild(dots); s.classList.add("cyc"); s._i = -1; show(s, 0);
+  });
+  function show(s, n){
+    var imgs = s.querySelectorAll("img"), dots = s.querySelectorAll(".dots i");
+    s._i = n % imgs.length;
+    for (var i = 0; i < imgs.length; i++){ imgs[i].classList.toggle("on", i === s._i); dots[i].classList.toggle("on", i === s._i); }
+    var next = imgs[(s._i + 1) % imgs.length]; if (next.loading === "lazy") next.loading = "eager";
+  }
+  setInterval(function(){
+    if (document.hidden) return;
+    sets.forEach(function(s){
+      var card = s.closest(".card"), r = s.getBoundingClientRect();
+      var visible = r.bottom > 0 && r.top < innerHeight && r.width > 0 && (!card.closest(".stage") || card.classList.contains("on"));
+      if (visible) show(s, s._i + 1);
+    });
+  }, 3200);
 })();
 </script>
 </body>

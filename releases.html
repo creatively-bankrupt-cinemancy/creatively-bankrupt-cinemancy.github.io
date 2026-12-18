@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinemancy releases</title>
+<meta name="theme-color" content="#1e1916">
+<script>if(location.protocol!=="file:"&&/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.rel{margin:0 0 22px;padding:18px 20px;border-radius:10px;background:linear-gradient(var(--panel),var(--panel-2));border:2px solid var(--brass);box-shadow:0 0 0 1px #f3d58c22 inset,0 12px 30px #0007}
+.rel.latest{border-color:var(--gold);box-shadow:0 0 0 1px #f3d58c55 inset,0 0 24px #f6a01333}
+.rel h2{margin:0;padding:0;border:0;font-size:1.3rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rel .tag{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);font-weight:700}
+.rel .when{margin:2px 0 12px;font-size:.92rem}
+.rel .files{margin:0 0 4px}
+.rel .files li{background:#0d0a0866;border-width:1px;box-shadow:none;padding:12px 14px;margin-bottom:8px}
+.rel .files .name{font-size:1rem}
+.rel .btn{padding:8px 18px;font-size:.82rem}
+.rel details{margin-top:10px}
+.rel summary{cursor:pointer;color:var(--gold);font-weight:600}
+.rel .notes{margin-top:8px;font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">CINEMANCY</a>
+  <nav>
+    <a href="/downloads">Download</a>
+    <a href="/support">Support</a>
+  </nav>
+</header>
+<main>
+<h1>All releases</h1>
+<p id="status" class="muted">Loading releases…</p>
+<div id="list"></div>
+<noscript><p>Releases are also listed on <a href="https://github.com/creatively-bankrupt-cinemancy/creatively-bankrupt-cinemancy.github.io/releases">GitHub</a>.</p></noscript>
+<p class="muted">Co-op players need to be on the same version. For install steps, see the <a href="/downloads">Download page</a>.</p>
+<p class="foot muted"><a href="/">Home</a> · <a href="/downloads">Download</a> · <a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a></p>
+</main>
+
+<script>
+(function(){
+  var REPO = "creatively-bankrupt-cinemancy/creatively-bankrupt-cinemancy.github.io";
+  var statusEl = document.getElementById("status"), listEl = document.getElementById("list");
+
+  function platformOf(name){
+    var n = name.toLowerCase();
+    if (/\.(apk|aab)$/.test(n) || n.indexOf("android") >= 0) return "Android";
+    if (/\.(exe|msi)$/.test(n) || /win(64|dows)?/.test(n)) return "Windows";
+    if (/\.dmg$/.test(n) || n.indexOf("mac") >= 0) return "macOS";
+    if (/\.appimage$/.test(n) || n.indexOf("linux") >= 0) return "Linux";
+    return "Download";
+  }
+  function size(bytes){
+    if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(1) + " GB";
+    return Math.max(1, Math.round(bytes / 1048576)) + " MB";
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=100", {headers: {Accept: "application/vnd.github+json"}})
+    .then(function(r){ if (!r.ok) throw "error"; return r.json(); })
+    .then(function(rels){
+      rels = rels.filter(function(r){ return !r.draft; });
+      if (!rels.length) { statusEl.textContent = "No releases yet. Check back soon!"; return; }
+      rels.sort(function(a, b){ return new Date(b.published_at) - new Date(a.published_at); });
+      var latestId = (rels.filter(function(r){ return !r.prerelease; })[0] || {}).id;
+      statusEl.textContent = rels.length === 1 ? "1 release so far." : rels.length + " releases, newest first.";
+
+      rels.forEach(function(rel){
+        var box = el("section", "rel" + (rel.id === latestId ? " latest" : ""));
+        box.id = rel.tag_name;
+        var h = el("h2", null, rel.name || rel.tag_name);
+        if (rel.id === latestId) h.appendChild(el("span", "tag", "Latest"));
+        if (rel.prerelease) h.appendChild(el("span", "tag", "Pre-release"));
+        box.appendChild(h);
+        var date = new Date(rel.published_at).toLocaleDateString(undefined, {year: "numeric", month: "long", day: "numeric"});
+        box.appendChild(el("p", "when muted", "Version " + rel.tag_name.replace(/^v/, "") + " · released " + date));
+
+        var assets = rel.assets || [];
+        if (assets.length) {
+          var ul = el("ul", "files");
+          assets.forEach(function(a){
+            var li = el("li"), info = el("div");
+            info.appendChild(el("span", "name", platformOf(a.name)));
+            info.appendChild(el("div", "muted", a.name + " · " + size(a.size)));
+            var btn = el("a", "btn", "Download");
+            btn.href = a.browser_download_url;
+            li.appendChild(info); li.appendChild(btn); ul.appendChild(li);
+          });
+          box.appendChild(ul);
+        } else {
+          box.appendChild(el("p", "muted", "No files attached."));
+        }
+
+        if (rel.body && rel.body.trim()) {
+          var d = el("details");
+          if (rel.id === latestId) d.open = true;
+          d.appendChild(el("summary", null, "What's new"));
+          d.appendChild(el("div", "notes", rel.body.trim()));
+          box.appendChild(d);
+        }
+        listEl.appendChild(box);
+      });
+      if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    })
+    .catch(function(){
+      statusEl.innerHTML = "";
+      statusEl.appendChild(document.createTextNode("Couldn't load the releases. "));
+      var a = el("a", null, "See them on GitHub");
+      a.href = "https://github.com/" + REPO + "/releases";
+      statusEl.appendChild(a);
+    });
+})();
+</script>
+</body>
+</html>
