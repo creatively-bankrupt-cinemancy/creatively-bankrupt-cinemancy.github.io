@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下载 Cinemancy</title>
+<meta name="description" content="获取 Cinemancy 最新测试版，支持 Windows、Android 和 Linux。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="Cinemancy">
+<meta property="og:title" content="下载 Cinemancy">
+<meta property="og:description" content="获取 Cinemancy 最新测试版，支持 Windows、Android 和 Linux。">
+<meta property="og:url" content="https://cinemancy.app/zh/downloads">
+<meta property="og:image" content="https://cinemancy.app/assets/icon-192.png">
+<meta property="og:image:width" content="192">
+<meta property="og:image:height" content="192">
+<meta property="og:image:alt" content="Cinemancy 图标：两个发光的符文法阵">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1e1916">
+<link rel="alternate" hreflang="en" href="https://cinemancy.app/downloads">
+<link rel="alternate" hreflang="zh-Hans" href="https://cinemancy.app/zh/downloads">
+<link rel="alternate" hreflang="x-default" href="https://cinemancy.app/downloads">
+<style>:lang(zh-Hans) .brand,:lang(zh-Hans) h1,:lang(zh-Hans) h2,:lang(zh-Hans) h3,:lang(zh-Hans) .display,:lang(zh-Hans) .big,:lang(zh-Hans) .files .name{font-family:"Cinzel","Noto Serif SC","Source Han Serif SC","Songti SC","STSong","Microsoft YaHei",serif}:lang(zh-Hans) .card .scene,:lang(zh-Hans) .stage .hud{letter-spacing:.12em}</style>
+<script>if(location.protocol!=="file:"&&/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/zh/">CINEMANCY</a>
+  <nav>
+    <a href="/zh/downloads" aria-current="page">下载</a>
+    <a href="/zh/support">支持</a>
+    <a href="/downloads" lang="en" hreflang="en" onclick="try{localStorage.setItem('lang','en')}catch(e){}">English</a>
+  </nav>
+</header>
+<main>
+<h1>下载 Cinemancy</h1>
+<p id="version" class="muted">正在加载最新版本……</p>
+
+<ul id="files" class="files"></ul>
+
+<div id="notes-section" hidden>
+<h2>更新内容（英文）</h2>
+<div id="notes" class="notes"></div>
+</div>
+
+<noscript><p>请在我们的<a href="https://github.com/creatively-bankrupt-cinemancy/creatively-bankrupt-cinemancy.github.io/releases/latest">发布页面</a>查看最新版本。</p></noscript>
+
+<h2>安装方法</h2>
+<p><strong>Windows：</strong>解压下载的文件，打开 Cinemancy 文件夹并运行 <code>MJ2026.exe</code>。如果 Windows SmartScreen 提示无法识别的应用，请点击“更多信息”，再点击“仍要运行”。</p>
+<p><strong>Android：</strong>在手机上打开 <code>.apk</code> 文件。如有提示，请允许浏览器或文件管理器安装未知应用，然后点击“安装”。</p>
+<p><strong>Linux：</strong>解压 <code>.tar.gz</code> 并运行 <code>Cinemancy/MJ2026.sh</code>。Linux 版本刚推出，测试较少，如有问题请告诉我们。</p>
+<p>联机合作的玩家需要使用同一版本，请一起更新。</p>
+
+<p class="muted"><a href="/zh/releases">查看全部版本（含旧版本）</a></p>
+
+<p class="foot muted"><a href="/zh/">首页</a> · <a href="/zh/support">支持</a> · <a href="/zh/privacy">隐私政策</a></p>
+</main>
+
+<script>
+(function(){
+  var REPO = "creatively-bankrupt-cinemancy/creatively-bankrupt-cinemancy.github.io";
+  var RELEASES = "/zh/releases";
+  var versionEl = document.getElementById("version");
+  var filesEl = document.getElementById("files");
+
+  function platformOf(name){
+    var n = name.toLowerCase();
+    if (/\.(apk|aab)$/.test(n) || n.indexOf("android") >= 0) return "Android";
+    if (/\.(exe|msi)$/.test(n) || /win(64|dows)?/.test(n)) return "Windows";
+    if (/\.dmg$/.test(n) || n.indexOf("mac") >= 0) return "macOS";
+    if (/\.appimage$/.test(n) || n.indexOf("linux") >= 0) return "Linux";
+    return "下载";
+  }
+  function visitorPlatform(){
+    var ua = navigator.userAgent;
+    if (/Android/i.test(ua)) return "Android";
+    if (/Windows/i.test(ua)) return "Windows";
+    if (/Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua)) return "macOS";
+    if (/Linux/i.test(ua)) return "Linux";
+    return "";
+  }
+  function size(bytes){
+    if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(1) + " GB";
+    return Math.max(1, Math.round(bytes / 1048576)) + " MB";
+  }
+  function fallback(text){
+    versionEl.textContent = text + " ";
+    var a = document.createElement("a");
+    a.href = RELEASES;
+    a.textContent = "查看全部版本";
+    versionEl.appendChild(a);
+  }
+
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", {headers: {Accept: "application/vnd.github+json"}})
+    .then(function(r){
+      if (r.status === 404) throw "none";
+      if (!r.ok) throw "error";
+      return r.json();
+    })
+    .then(function(rel){
+      var date = new Date(rel.published_at).toLocaleDateString("zh-CN", {year: "numeric", month: "long", day: "numeric"});
+      versionEl.textContent = "最新版本：" + (rel.name || rel.tag_name) + " · 发布于 " + date;
+
+      var mine = visitorPlatform();
+      var assets = (rel.assets || []).map(function(a){
+        return {name: a.name, url: a.browser_download_url, bytes: a.size, platform: platformOf(a.name)};
+      });
+      assets.sort(function(a, b){ return (b.platform === mine) - (a.platform === mine); });
+
+      if (!assets.length) { fallback("此版本暂时没有文件。"); return; }
+
+      assets.forEach(function(a){
+        var li = document.createElement("li");
+        if (a.platform === mine) li.className = "yours";
+        var info = document.createElement("div");
+        var title = document.createElement("span");
+        title.className = "name";
+        title.textContent = a.platform;
+        info.appendChild(title);
+        if (a.platform === mine) {
+          var tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "适合此设备";
+          info.appendChild(tag);
+        }
+        var meta = document.createElement("div");
+        meta.className = "muted";
+        meta.textContent = a.name + " · " + size(a.bytes);
+        info.appendChild(meta);
+        var btn = document.createElement("a");
+        btn.className = "btn";
+        btn.href = a.url;
+        btn.textContent = "下载";
+        li.appendChild(info);
+        li.appendChild(btn);
+        filesEl.appendChild(li);
+      });
+
+      if (rel.body && rel.body.trim()) {
+        document.getElementById("notes").textContent = rel.body.trim();
+        document.getElementById("notes-section").hidden = false;
+      }
+    })
+    .catch(function(e){
+      fallback(e === "none" ? "暂无公开版本，敬请期待！" : "无法加载最新版本。");
+    });
+})();
+</script>
+</body>
+</html>

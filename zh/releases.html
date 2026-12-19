@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinemancy 全部版本</title>
+<meta name="description" content="Cinemancy 的所有版本，附下载和每个版本的更新内容。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="Cinemancy">
+<meta property="og:title" content="Cinemancy 全部版本">
+<meta property="og:description" content="Cinemancy 的所有版本，附下载和每个版本的更新内容。">
+<meta property="og:url" content="https://cinemancy.app/zh/releases">
+<meta property="og:image" content="https://cinemancy.app/assets/icon-192.png">
+<meta property="og:image:width" content="192">
+<meta property="og:image:height" content="192">
+<meta property="og:image:alt" content="Cinemancy 图标：两个发光的符文法阵">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1e1916">
+<link rel="alternate" hreflang="en" href="https://cinemancy.app/releases">
+<link rel="alternate" hreflang="zh-Hans" href="https://cinemancy.app/zh/releases">
+<link rel="alternate" hreflang="x-default" href="https://cinemancy.app/releases">
+<style>:lang(zh-Hans) .brand,:lang(zh-Hans) h1,:lang(zh-Hans) h2,:lang(zh-Hans) h3,:lang(zh-Hans) .display,:lang(zh-Hans) .big,:lang(zh-Hans) .files .name{font-family:"Cinzel","Noto Serif SC","Source Han Serif SC","Songti SC","STSong","Microsoft YaHei",serif}:lang(zh-Hans) .card .scene,:lang(zh-Hans) .stage .hud{letter-spacing:.12em}</style>
+<script>if(location.protocol!=="file:"&&/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.rel{margin:0 0 22px;padding:18px 20px;border-radius:10px;background:linear-gradient(var(--panel),var(--panel-2));border:2px solid var(--brass);box-shadow:0 0 0 1px #f3d58c22 inset,0 12px 30px #0007}
+.rel.latest{border-color:var(--gold);box-shadow:0 0 0 1px #f3d58c55 inset,0 0 24px #f6a01333}
+.rel h2{margin:0;padding:0;border:0;font-size:1.3rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rel .tag{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);font-weight:700}
+.rel .when{margin:2px 0 12px;font-size:.92rem}
+.rel .files{margin:0 0 4px}
+.rel .files li{background:#0d0a0866;border-width:1px;box-shadow:none;padding:12px 14px;margin-bottom:8px}
+.rel .files .name{font-size:1rem}
+.rel .btn{padding:8px 18px;font-size:.82rem}
+.rel details{margin-top:10px}
+.rel summary{cursor:pointer;color:var(--gold);font-weight:600}
+.rel .notes{margin-top:8px;font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/zh/">CINEMANCY</a>
+  <nav>
+    <a href="/zh/downloads">下载</a>
+    <a href="/zh/support">支持</a>
+    <a href="/releases" lang="en" hreflang="en" onclick="try{localStorage.setItem('lang','en')}catch(e){}">English</a>
+  </nav>
+</header>
+<main>
+<h1>全部版本</h1>
+<p id="status" class="muted">正在加载版本……</p>
+<div id="list"></div>
+<noscript><p>版本列表也可以在 <a href="https://github.com/creatively-bankrupt-cinemancy/creatively-bankrupt-cinemancy.github.io/releases">GitHub</a> 上查看。</p></noscript>
+<p class="muted">联机合作的玩家需要使用同一版本。安装方法请见<a href="/zh/downloads">下载页面</a>。</p>
+<p class="foot muted"><a href="/zh/">首页</a> · <a href="/zh/downloads">下载</a> · <a href="/zh/support">支持</a> · <a href="/zh/privacy">隐私政策</a></p>
+</main>
+
+<script>
+(function(){
+  var REPO = "creatively-bankrupt-cinemancy/creatively-bankrupt-cinemancy.github.io";
+  var statusEl = document.getElementById("status"), listEl = document.getElementById("list");
+
+  function platformOf(name){
+    var n = name.toLowerCase();
+    if (/\.(apk|aab)$/.test(n) || n.indexOf("android") >= 0) return "Android";
+    if (/\.(exe|msi)$/.test(n) || /win(64|dows)?/.test(n)) return "Windows";
+    if (/\.dmg$/.test(n) || n.indexOf("mac") >= 0) return "macOS";
+    if (/\.appimage$/.test(n) || n.indexOf("linux") >= 0) return "Linux";
+    return "下载";
+  }
+  function size(bytes){
+    if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(1) + " GB";
+    return Math.max(1, Math.round(bytes / 1048576)) + " MB";
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=100", {headers: {Accept: "application/vnd.github+json"}})
+    .then(function(r){ if (!r.ok) throw "error"; return r.json(); })
+    .then(function(rels){
+      rels = rels.filter(function(r){ return !r.draft; });
+      if (!rels.length) { statusEl.textContent = "暂无版本，敬请期待！"; return; }
+      rels.sort(function(a, b){ return new Date(b.published_at) - new Date(a.published_at); });
+      var latestId = (rels.filter(function(r){ return !r.prerelease; })[0] || {}).id;
+      statusEl.textContent = rels.length === 1 ? "目前共 1 个版本。" : "共 " + rels.length + " 个版本，最新的在前。";
+
+      rels.forEach(function(rel){
+        var box = el("section", "rel" + (rel.id === latestId ? " latest" : ""));
+        box.id = rel.tag_name;
+        var h = el("h2", null, rel.name || rel.tag_name);
+        if (rel.id === latestId) h.appendChild(el("span", "tag", "最新"));
+        if (rel.prerelease) h.appendChild(el("span", "tag", "预发布"));
+        box.appendChild(h);
+        var date = new Date(rel.published_at).toLocaleDateString("zh-CN", {year: "numeric", month: "long", day: "numeric"});
+        box.appendChild(el("p", "when muted", "版本 " + rel.tag_name.replace(/^v/, "") + " · 发布于 " + date));
+
+        var assets = rel.assets || [];
+        if (assets.length) {
+          var ul = el("ul", "files");
+          assets.forEach(function(a){
+            var li = el("li"), info = el("div");
+            info.appendChild(el("span", "name", platformOf(a.name)));
+            info.appendChild(el("div", "muted", a.name + " · " + size(a.size)));
+            var btn = el("a", "btn", "下载");
+            btn.href = a.browser_download_url;
+            li.appendChild(info); li.appendChild(btn); ul.appendChild(li);
+          });
+          box.appendChild(ul);
+        } else {
+          box.appendChild(el("p", "muted", "没有附带文件。"));
+        }
+
+        if (rel.body && rel.body.trim()) {
+          var d = el("details");
+          if (rel.id === latestId) d.open = true;
+          d.appendChild(el("summary", null, "更新内容（英文）"));
+          d.appendChild(el("div", "notes", rel.body.trim()));
+          box.appendChild(d);
+        }
+        listEl.appendChild(box);
+      });
+      if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    })
+    .catch(function(){
+      statusEl.innerHTML = "";
+      statusEl.appendChild(document.createTextNode("无法加载版本列表。"));
+      var a = el("a", null, "在 GitHub 上查看");
+      a.href = "https://github.com/" + REPO + "/releases";
+      statusEl.appendChild(a);
+    });
+})();
+</script>
+</body>
+</html>
